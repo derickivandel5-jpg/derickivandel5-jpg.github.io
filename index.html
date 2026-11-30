@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Derick Scherer · Analista de Sistemas</title>
+<meta name="description" content="Analista de Sistemas em ERP: regras de negócio, análise de impacto e validação de entregas, com ferramentas próprias.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --void: #04060C; --void-2: #070A14;
+  --panel: rgba(255,255,255,.035); --panel-2: rgba(255,255,255,.06);
+  --line: rgba(255,255,255,.10); --line-2: rgba(255,255,255,.20);
+  --tx: #F3F5FA; --tx-2: #AEB6C8; --tx-3: #7A849C;
+  --glow: #8FB0FF; --star: #DCE6FF; --ok: #7BD389; --warn: #FFB067;
+  --f-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, monospace;
+  --gutter: clamp(16px, 4vw, 56px);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--void); color: var(--tx); font: 300 17px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+h1, h2, h3, h4 { font-family: var(--f-display); margin: 0; letter-spacing: -.02em; text-wrap: balance; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--glow); }
+.wrap { width: min(1200px, 100%); margin-inline: auto; padding-inline: var(--gutter); position: relative; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--tx-3); }
+#stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.page { position: relative; z-index: 1; }
+.r { transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+.r.pre { opacity: 0; transform: translateY(14px); }
+@media (prefers-reduced-motion: reduce) { .r, .r.pre { transition: none; opacity: 1; transform: none; } html { scroll-behavior: auto; } }
+
+/* topo */
+.top { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); background: rgba(4,6,12,.72); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+.top .me { font-family: var(--f-display); font-weight: 600; font-size: 17px; text-decoration: none; color: var(--tx); white-space: nowrap; }
+.top nav { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+.top nav a { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: var(--tx-2); text-decoration: none; white-space: nowrap; }
+.top nav a:hover { color: var(--tx); }
+@media (max-width: 760px) { .top nav { display: none; } }
+
+/* abertura */
+.hero { min-height: calc(100vh - 60px); display: grid; align-items: center; padding-block: 60px; }
+.hero-grid { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 900px) { .hero-grid { grid-template-columns: 1.4fr .6fr; } }
+.hero h1 { font-size: clamp(40px, 6.4vw, 92px); line-height: 1; letter-spacing: -.035em; margin-top: 22px; }
+.hero h1 em { font-style: normal; color: var(--glow); }
+.hero .sub { margin-top: 28px; max-width: 60ch; font-size: clamp(17px, 1.5vw, 20px); color: var(--tx-2); }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line-2); border-radius: 999px; padding: 10px 18px; font-family: var(--f-mono); font-size: 13px; color: var(--tx); text-decoration: none; transition: .25s; }
+.btn:hover { border-color: var(--glow); box-shadow: 0 0 24px rgba(143,176,255,.25); }
+.btn.main { background: var(--tx); color: var(--void); border-color: var(--tx); }
+.photo { justify-self: center; width: min(300px, 70vw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 1px solid var(--line-2); box-shadow: 0 0 80px rgba(143,176,255,.22); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.flow { margin-top: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-family: var(--f-mono); font-size: 12.5px; color: var(--tx-2); }
+.flow span { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; background: var(--panel); }
+.flow i { font-style: normal; color: var(--tx-3); }
+
+/* seções */
+.section { padding-block: clamp(70px, 9vw, 130px); }
+.head { text-align: center; margin-bottom: clamp(40px, 6vw, 80px); }
+.head h2 { font-size: clamp(30px, 4.4vw, 58px); line-height: 1.05; letter-spacing: -.03em; max-width: 22ch; margin: 20px auto 0; }
+.head h2 em { font-style: normal; color: var(--glow); }
+.head .lead { margin: 20px auto 0; max-width: 62ch; color: var(--tx-2); font-size: clamp(16px, 1.3vw, 19px); }
+.rule { height: 1px; background: linear-gradient(90deg, transparent, var(--line-2), transparent); }
+
+.facets { display: grid; gap: 1px; background: var(--line); border-block: 1px solid var(--line); }
+@media (min-width: 820px) { .facets { grid-template-columns: repeat(4, 1fr); } }
+.facet { background: var(--void); padding: 34px 26px 38px; }
+.facet .k { font-family: var(--f-mono); font-size: 11px; letter-spacing: .16em; color: var(--glow); }
+.facet h3 { font-size: 23px; margin-top: 14px; }
+.facet p { margin-top: 12px; color: var(--tx-2); font-size: 15.5px; }
+
+.group + .group { margin-top: clamp(48px, 6vw, 80px); }
+.group > .gt { font-family: var(--f-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--tx-2); margin-bottom: 18px; display: flex; align-items: center; gap: 14px; }
+.group > .gt::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.cards { display: grid; gap: 14px; }
+@media (min-width: 720px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+.card { border: 1px solid var(--line); border-radius: 14px; padding: 24px 22px 22px; background: var(--panel); display: grid; gap: 10px; align-content: start; transition: .3s; }
+.card:hover { border-color: var(--line-2); background: var(--panel-2); }
+.card .k { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--glow); }
+.card h4 { font-size: 21px; line-height: 1.2; }
+.card p { font-size: 14.5px; color: var(--tx-2); }
+.card p b { color: var(--tx); font-weight: 500; }
+.card .res { font-family: var(--f-mono); font-size: 11.5px; color: var(--tx-2); border-top: 1px dashed var(--line); padding-top: 10px; }
+
+.feature { display: grid; gap: 34px; align-items: center; border: 1px solid rgba(143,176,255,.3); border-radius: 18px; padding: clamp(22px, 3vw, 40px); background: radial-gradient(ellipse at top left, rgba(143,176,255,.12), transparent 60%), var(--panel); }
+@media (min-width: 960px) { .feature { grid-template-columns: 1fr 1.15fr; } }
+.feature h3 { font-size: clamp(26px, 3vw, 38px); margin-top: 12px; }
+.feature p { margin-top: 14px; color: var(--tx-2); }
+.feature ul { margin: 18px 0 0; padding-left: 18px; color: var(--tx-2); font-size: 15px; }
+.feature li + li { margin-top: 6px; }
+.feature img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.stack span, .tags span { font-family: var(--f-mono); font-size: 11px; color: var(--tx-2); border: 1px solid var(--line); padding: 4px 9px; border-radius: 999px; }
+
+.rules { border-top: 1px solid var(--line); }
+.rrow { display: grid; gap: 8px 28px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 860px) { .rrow { grid-template-columns: 190px 1fr; align-items: baseline; } }
+.rrow .dom { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--glow); }
+.rrow .rule-t { font-size: 17px; line-height: 1.5; }
+.rrow .rule-t i { font-style: normal; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: var(--tx-3); margin-right: 4px; }
+.rrow .rule-t span { display: block; margin-top: 6px; font-size: 14.5px; color: var(--tx-2); }
+
+.steps { display: grid; gap: 14px; }
+@media (min-width: 820px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.step { border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 24px; background: var(--panel); display: grid; gap: 10px; align-content: start; }
+.step .k { font-family: var(--f-mono); font-size: 11px; letter-spacing: .16em; color: var(--glow); }
+.step h3 { font-size: 20px; }
+.step p { color: var(--tx-2); font-size: 15px; }
+.forks { margin-top: 40px; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+@media (min-width: 820px) { .forks { grid-template-columns: repeat(5, 1fr); } }
+.fork { background: var(--void-2); padding: 20px 18px 22px; }
+.fork b { display: block; font-family: var(--f-display); font-weight: 600; font-size: 16px; }
+.fork span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--tx-2); }
+
+.domains { display: grid; gap: 14px; }
+@media (min-width: 720px) { .domains { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .domains { grid-template-columns: repeat(3, 1fr); } }
+.domain { border: 1px solid var(--line); border-radius: 14px; padding: 24px 22px; background: var(--panel); display: grid; gap: 12px; align-content: start; }
+.domain h3 { font-size: 22px; }
+.domain p { font-size: 14.5px; color: var(--tx-2); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tech { border-top: 1px solid var(--line); }
+.trow { display: grid; gap: 10px 40px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 880px) { .trow { grid-template-columns: 260px 1fr; } }
+.trow h3 { font-size: 20px; }
+.trow h3 small { display: block; font-family: var(--f-mono); font-weight: 400; font-size: 11px; letter-spacing: .08em; color: var(--tx-3); margin-top: 6px; text-transform: uppercase; }
+.trow p { font-size: 15.5px; color: var(--tx-2); max-width: 80ch; }
+.lvl { display: flex; gap: 4px; margin-top: 10px; }
+.lvl i { width: 28px; height: 3px; background: var(--line-2); border-radius: 2px; }
+.lvl i.f { background: var(--glow); box-shadow: 0 0 8px rgba(143,176,255,.6); }
+
+.think { display: grid; gap: 14px; }
+@media (min-width: 760px) { .think { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .think { grid-template-columns: repeat(3, 1fr); } }
+.tk { border: 1px solid var(--line); border-radius: 16px; padding: 26px 24px; display: grid; gap: 14px; align-content: start; background: var(--panel); }
+.tk h3 { font-size: 21px; line-height: 1.15; }
+.tk blockquote { margin: 0; font-size: 15px; color: var(--tx-2); padding-left: 14px; border-left: 1px solid var(--glow); }
+.tk blockquote::before { content: "\201C"; } .tk blockquote::after { content: "\201D"; }
+
+.arc { display: grid; gap: 14px; }
+@media (min-width: 860px) { .arc { grid-template-columns: repeat(4, 1fr); } }
+.arc div { text-align: center; padding: 26px 20px; border-top: 1px solid var(--line); }
+.arc b { display: block; font-family: var(--f-mono); font-weight: 400; font-size: 11px; letter-spacing: .14em; color: var(--glow); text-transform: uppercase; }
+.arc strong { display: block; font-family: var(--f-display); font-size: 22px; font-weight: 600; margin-top: 10px; }
+.arc span { display: block; font-size: 14px; color: var(--tx-2); margin-top: 6px; }
+
+.learning { display: grid; gap: 14px; margin-top: clamp(40px, 5vw, 64px); }
+@media (min-width: 820px) { .learning { grid-template-columns: repeat(3, 1fr); } }
+.learning div { border: 1px dashed var(--line-2); border-radius: 14px; padding: 22px; }
+.learning b { font-family: var(--f-mono); font-weight: 400; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--warn); }
+.learning h3 { font-size: 19px; margin-top: 10px; }
+.learning p { margin-top: 8px; font-size: 14.5px; color: var(--tx-2); }
+
+.close { text-align: center; padding-block: clamp(90px, 12vw, 170px); }
+.close h2 { font-size: clamp(32px, 5vw, 72px); line-height: 1.02; letter-spacing: -.035em; max-width: 20ch; margin: 22px auto 0; }
+.close h2 em { font-style: normal; color: var(--glow); }
+.close .lead { margin: 26px auto 0; max-width: 60ch; color: var(--tx-2); }
+.close .links { justify-content: center; }
+footer { padding: 30px 0 50px; text-align: center; font-size: 13px; color: var(--tx-3); border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="wrap">
+    <a class="me" href="#inicio">Derick Scherer</a>
+    <nav aria-label="Seções">
+      <a href="#faco">O que eu faço</a><a href="#projetos">Projetos</a><a href="#regras">Regras</a><a href="#metodo">Método</a><a href="#tecnica">Técnica</a><a href="#penso">Como eu penso</a><a href="#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+
+<section class="hero" id="inicio">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow r">Analista de Sistemas · ERP fiscal, financeiro e de transporte</p>
+      <h1 class="r">Do print do cliente<br>à <em>linha do banco.</em></h1>
+      <p class="sub r">Vim do suporte e passei pela validação de entregas: conheço a tela pelo nome que o cliente usa e o erro pela mensagem que ele manda no print. Hoje transformo dúvida recorrente em regra de negócio escrita, especifico a funcionalidade, construo as ferramentas do meu trabalho e confiro a entrega até onde a regra é aplicada: na tela, no código, no XML ou no banco.</p>
+      <div class="links r">
+        <a class="btn main" href="https://www.linkedin.com/in/derick-ivandel-scherer-2046042a6/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/derickivandel5-jpg" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="mailto:derickscherer.dev@gmail.com">derickscherer.dev@gmail.com</a>
+      </div>
+      <div class="flow r" aria-label="Fluxo de trabalho"><span>pedido do cliente</span><i>→</i><span>regra de negócio</span><i>→</i><span>impacto no sistema</span><i>→</i><span>teste com evidência</span><i>→</i><span>entrega</span></div>
+    </div>
+    <div class="photo r"><img src="foto.jpg" alt="Foto de Derick Scherer"></div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<section class="section" id="faco">
+  <div class="wrap">
+    <div class="head r">
+      <p class="eyebrow">O que eu faço</p>
+      <h2>Da dúvida do cliente à <em>regra escrita</em>, e da regra à entrega conferida.</h2>
+      <p class="lead">O pedido chega com a linguagem do cliente. Eu traduzo em regra de negócio, acompanho a construção e confiro se o que subiu é o que foi pedido.</p>
+    </div>
+    <div class="facets r">
+      <div class="facet"><span class="k">SUPORTE</span><h3>Falo a língua de quem atende</h3><p>Sei o caminho de menu que o cliente reconhece, qual dúvida cai todo dia e o que uma rejeição da SEFAZ significa na prática. É daí que saem as ideias: a dúvida que se repete vira funcionalidade.</p></div>
+      <div class="facet"><span class="k">ANÁLISE</span><h3>Escrevo a regra antes da tela</h3><p>Fluxograma com cada regra dizendo em que situação vale e o que o sistema faz, especificação, revisão de protótipo e estimativa. No fiscal, no financeiro e no transporte, a regra só entra com a norma que a sustenta.</p></div>
+      <div class="facet"><span class="k">TÉCNICA</span><h3>Desço até onde a regra mora</h3><p>A alteração de código comparada com a versão principal, a consulta que multiplica linhas, a coluna que falta num ambiente, o XML que a importação recusa, o JSON que a API devolve.</p></div>
+      <div class="facet"><span class="k">VALIDAÇÃO</span><h3>Confiro a entrega com regra</h3><p>O que foi exercitado, o que o usuário perde, o que já existia antes da mudança, o que é ambiente. A validação continua no meu dia a dia e é ela que alimenta as próximas regras.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<section class="section" id="projetos">
+  <div class="wrap">
+    <div class="head r">
+      <p class="eyebrow">Projetos, ferramentas e ideias</p>
+      <h2>O que eu desenhei, propus e construí.</h2>
+      <p class="lead">Cada um nasceu de um problema que se repetia.</p>
+    </div>
+
+    <div class="group r">
+      <p class="gt">Projeto pessoal</p>
+      <div class="feature">
+        <div>
+          <span class="eyebrow">Rotina · em desenvolvimento</span>
+          <h3>Conferência financeira guiada para pequenas empresas</h3>
+          <p>Compara o relatório do ERP com o extrato do banco, classifica as saídas por conta e centro de custo, faz rateio e fecha um DRE de caixa que bate com o extrato. Fiz do levantamento da regra à publicação.</p>
+          <ul>
+            <li>Sugere o par só quando valor, data, conta e referência batem; a confirmação é sempre de uma pessoa.</li>
+            <li>Valores em centavos inteiros: nenhum arredondamento esconde diferença.</li>
+            <li>Login por convite, administração, área "Minha conta" e dados isolados por conta no banco.</li>
+            <li>86 testes automáticos, com um banco simulado para provar login, conflitos e exclusão de conta.</li>
+          </ul>
+          <div class="stack"><span>JavaScript</span><span>Node.js</span><span>Supabase · PostgreSQL</span><span>segurança por linha</span><span>Cloudflare Pages</span></div>
+          <div class="links"><a class="btn main" href="https://rotina-86b.pages.dev" target="_blank" rel="noopener">Ver o vídeo de apresentação</a></div>
+        </div>
+        <img src="rotina-rateio.jpg" alt="Tela do Rotina: rateio de uma conta de energia entre duas áreas" loading="lazy">
+      </div>
+    </div>
+
+    <div class="group r">
+      <p class="gt">Ideias que viraram funcionalidade</p>
+      <div class="cards">
+        <div class="card"><span class="k">Produto · fiscal</span><h4>Finalidade do documento fiscal</h4><p>A dúvida mais frequente do suporte era como complementar, substituir ou devolver um documento. <b>Especifiquei o botão</b> que cria o novo documento já referenciado, com as regras de cada finalidade.</p><div class="res">Publicado</div></div>
+        <div class="card"><span class="k">Produto · primeiro acesso</span><h4>Assistente de configuração da empresa</h4><p>Fluxograma de 5 etapas e 16 regras. <b>Revisei o protótipo com 8 ajustes</b>, guiados por uma regra: o que o sistema já sabe, ele não pergunta.</p><div class="res">Implementado e validado</div></div>
+        <div class="card"><span class="k">Produto · transporte</span><h4>Emissão de CT-e com IA</h4><p>Escrevi o fluxograma e as 15 regras que o assistente segue para cada tipo de tomador e de serviço. <b>As mesmas regras viraram o critério do teste.</b></p><div class="res">Aprovado</div></div>
+        <div class="card"><span class="k">Proposta · vendas</span><h4>Conferência parcial na separação</h4><p>Diagnóstico no código, protótipo funcional e um desenho que não mexe no faturamento nem no app: <b>uma opção que, desligada, não muda nada</b>.</p><div class="res">Enviada com estimativa</div></div>
+        <div class="card"><span class="k">Proposta · compras</span><h4>Rateio da entrada de notas</h4><p>A nota fechava certo e o título nascia com outro percentual. <b>Propus ratear sobre o total líquido do item</b> e recalcular antes de gerar o financeiro, com a diferença provada no banco.</p><div class="res">Proposta</div></div>
+        <div class="card"><span class="k">Achado · financeiro</span><h4>Comissão proporcional ao recebimento</h4><p>Uma varredura mostrou a comissão saindo cheia no primeiro recebimento parcial. <b>Provei antes de abrir o chamado</b> e validei a correção.</p><div class="res">Corrigido e aprovado</div></div>
+      </div>
+    </div>
+
+    <div class="group r">
+      <p class="gt">Ferramentas que eu construí</p>
+      <div class="cards">
+        <div class="card"><span class="k">Programa · fiscal</span><h4>Validador de XML fiscal</h4><p>Arrasta o XML e ele simula a emissão sem transmitir: schema oficial, assinatura e regras do manual e das Notas Técnicas, para NF-e, NFC-e, CT-e, MDF-e e NFS-e Nacional. <b>Mostrou que o schema do sistema estava atrás do oficial.</b></p><div class="res">373 testes próprios</div></div>
+        <div class="card"><span class="k">Ferramenta · teste</span><h4>Central de evidências e kit de teste</h4><p>O print sai no momento do achado, com destaque automático, e fica guardado por caso. <b>O kit aprende o mapa de cada tela</b> enquanto eu testo.</p><div class="res">Usada em todo teste</div></div>
+        <div class="card"><span class="k">Automação · processo</span><h4>Ciclo de análise de ponta a ponta</h4><p>Pré-análise, teste e documento numa sequência só, parando onde a decisão é minha. <b>Um verificador barra o documento fora do padrão</b> antes de ele ser entregue.</p><div class="res">Em uso diário</div></div>
+        <div class="card"><span class="k">Base · normas</span><h4>Bibliotecas fiscal e SPED</h4><p>Manuais, Notas Técnicas, schemas e leiautes com ficha de leitura por documento e <b>um radar do que o sistema atende e do que falta</b>.</p><div class="res">Mais de 200 documentos</div></div>
+        <div class="card"><span class="k">Base · procedimentos</span><h4>Caderno de orientações</h4><p>Cada tela validada vira orientação de uso, e cada achado fica guardado com prova para virar chamado. <b>O manual de rejeições do suporte vive lá.</b></p><div class="res">Todos os módulos</div></div>
+        <div class="card"><span class="k">Base · atendimento</span><h4>Radar dos atendimentos</h4><p>Os atendimentos do dia são lidos de uma vez e cruzados com a avaliação automática. <b>O que se repete vira achado ou ideia.</b></p><div class="res">Leitura diária</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<section class="section" id="regras">
+  <div class="wrap">
+    <div class="head r">
+      <p class="eyebrow">Regras de negócio</p>
+      <h2>Regras que eu escrevi, defendi ou apliquei.</h2>
+      <p class="lead">Cada uma diz em que situação vale e o que o sistema faz, com o motivo por trás.</p>
+    </div>
+    <div class="rules r">
+      <div class="rrow"><div class="dom">Fiscal</div><div class="rule-t"><i>QUANDO</i>o usuário informou CFOP ou outro dado fiscal, <i>O SISTEMA</i>avisa antes de transmitir e não troca o dado.<span>A troca automática estava certa pela norma, mas o dado fiscal é decisão do cliente e do contador dele.</span></div></div>
+      <div class="rrow"><div class="dom">Financeiro</div><div class="rule-t"><i>QUANDO</i>o título é recebido em partes, <i>A COMISSÃO</i>sai proporcional a cada recebimento.<span>Antes saía cheia no primeiro recebimento.</span></div></div>
+      <div class="rrow"><div class="dom">Configuração</div><div class="rule-t"><i>QUANDO</i>o sistema já sabe o dado (CNPJ, módulos, inscrição, certificado), <i>O ASSISTENTE</i>não pergunta.<span>Uma das 16 regras do fluxograma do primeiro acesso.</span></div></div>
+      <div class="rrow"><div class="dom">Fiscal · finalidade</div><div class="rule-t"><i>PARA SUBSTITUIR</i>só a partir de documento autorizado e com o tomador; <i>PARA COMPLEMENTAR</i>só a diferença.<span>Regras do botão de Finalidade, escritas a partir da dúvida mais frequente do suporte.</span></div></div>
+      <div class="rrow"><div class="dom">Fiscal · NFS-e</div><div class="rule-t"><i>QUANDO</i>a NFS-e nacional tem PIS, COFINS e CSLL retidos, <i>OS TRÊS</i>somam em "Contribuições Sociais - Retidas".<span>Parece estranho, mas é o que a Nota Técnica manda. A norma vale mais que a intuição.</span></div></div>
+      <div class="rrow"><div class="dom">Fiscal · SPED</div><div class="rule-t"><i>QUANDO</i>a entrada tem ICMS monofásico, <i>A BASE</i>do ICMS é zero em todos os registros do documento, não só no resumo.<span>Zerar só o resumo gera erro de soma no validador oficial.</span></div></div>
+      <div class="rrow"><div class="dom">Compras · rateio</div><div class="rule-t"><i>QUANDO</i>a nota de entrada é rateada por centro de custo, <i>O RATEIO</i>usa o total líquido do item e é recalculado antes de gerar o título.<span>Provado no banco: o título saía com um percentual diferente da nota.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<section class="section" id="metodo">
+  <div class="wrap">
+    <div class="head r">
+      <p class="eyebrow">Do problema à causa</p>
+      <h2>Como uma entrega vira veredito.</h2>
+      <p class="lead">O método que uso em cada validação, e as cinco origens possíveis de um achado.</p>
+    </div>
+    <div class="steps r">
+      <div class="step"><span class="k">01</span><h3>Ler o pedido, não só a entrega</h3><p>Volto ao primeiro atendimento para saber o que o cliente pediu e o que mudou no meio. Fecho com uma pergunta: quando o usuário usar, ficará como ele deseja?</p></div>
+      <div class="step"><span class="k">02</span><h3>O escopo é o que mudou</h3><p>Comparo a alteração com a versão principal atualizada. O que já roda igual em produção sai do roteiro.</p></div>
+      <div class="step"><span class="k">03</span><h3>Preparar plano e ambiente</h3><p>Plano de teste por tela antes de começar. Ambiente atrasado se alinha com script, não vira reprovação.</p></div>
+      <div class="step"><span class="k">04</span><h3>Exercitar na tela</h3><p>Cenário principal, caminhos negativos e sempre dois registros diferentes: se um funciona e o outro não, é dado; se nenhum funciona, é defeito.</p></div>
+      <div class="step"><span class="k">05</span><h3>Quando a tela não explica, desço</h3><p>Contagem na tabela contra contagem na consulta, o campo que alimenta o relatório, a resposta da API, a norma que o órgão segue.</p></div>
+      <div class="step"><span class="k">06</span><h3>Veredito com evidência</h3><p>Aprovado, com ressalvas ou reprovado. Ressalva só existe se o usuário perde algo, e cada uma vem com print e ação recomendada.</p></div>
+    </div>
+    <div class="forks r">
+      <div class="fork"><b>Defeito da entrega</b><span>Regressão ou requisito não atendido. Bloqueia.</span></div>
+      <div class="fork"><b>Já existia</b><span>Acontecia antes da mudança. Não é ressalva; pode virar outro chamado.</span></div>
+      <div class="fork"><b>Ambiente</b><span>Ambiente de teste atrasado ou integração fora do ar. Impedimento, não defeito.</span></div>
+      <div class="fork"><b>Falta de preenchimento</b><span>Campo opcional vazio no cadastro. Descartado depois de abrir a tela.</span></div>
+      <div class="fork"><b>Decisão do solicitante</b><span>Comportamento talvez intencional. Vira apontamento, não ressalva.</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<section class="section" id="negocio">
+  <div class="wrap">
+    <div class="head r">
+      <p class="eyebrow">Conhecimento de negócio</p>
+      <h2>Cada módulo tem uma regra que não está na tela.</h2>
+    </div>
+    <div class="domains r">
+      <div class="domain"><h3>Fiscal</h3><p>A tela segue Nota Técnica, não bom senso. A NFS-e nacional é síncrona; o CT-e autoriza e depois averba; o MDF-e averba antes de autorizar. Isso muda o que é defeito.</p><div class="tags"><span>NF-e · NFC-e</span><span>NFS-e Nacional</span><span>CT-e · MDF-e</span><span>IBS/CBS</span><span>SPED · EFD</span><span>certificado digital</span></div></div>
+      <div class="domain"><h3>Transporte</h3><p>CIOT, vale-pedágio e retenções sobre pagamento a autônomo envolvem ANTT, operadora e imposto ao mesmo tempo.</p><div class="tags"><span>CIOT · ANTT</span><span>retenções PF/PJ</span><span>ordem de coleta</span><span>averbação</span><span>frota</span></div></div>
+      <div class="domain"><h3>Financeiro</h3><p>Título, parcela, cobrança e status são coisas diferentes que a tela mistura. Uma cobrança por cliente ou por título muda o que o cancelamento encerra.</p><div class="tags"><span>contas a receber e a pagar</span><span>boleto · API bancária</span><span>conciliação</span><span>rateio</span><span>moeda estrangeira</span><span>comissão</span></div></div>
+      <div class="domain"><h3>RH</h3><p>Um relatório de admissão em branco pode ser cadastro incompleto, evento não vinculado ou campo errado. Saber em qual aba cada dado é preenchido separa os três.</p><div class="tags"><span>admissão · rescisão</span><span>ficha financeira</span><span>ponto eletrônico</span><span>eSocial</span></div></div>
+      <div class="domain"><h3>Vendas · Estoque · Produção</h3><p>Separação, conferência, posição e lote são fluxos que se encostam. Mudar um exige entender os outros.</p><div class="tags"><span>separação · conferência</span><span>lote · posição</span><span>PDV · NFC-e</span><span>inventário · custo médio</span><span>produção</span></div></div>
+      <div class="domain"><h3>Apps e atendimento</h3><p>Publicar nas lojas tem ordem: o servidor sobe antes e a versão fica retida. No atendimento, a IA precisa falar o caminho de menu que o cliente reconhece.</p><div class="tags"><span>Google Play · App Store</span><span>versão × build</span><span>chamados</span><span>atendimento com IA</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<section class="section" id="tecnica">
+  <div class="wrap">
+    <div class="head r">
+      <p class="eyebrow">Conhecimento técnico</p>
+      <h2>Como cada tecnologia aparece na prática.</h2>
+      <p class="lead">O que eu faço com cada uma, e o quanto eu ando sozinho nela.</p>
+    </div>
+    <div class="tech r">
+      <div class="trow"><h3>SQL Server<small>Consolidado</small><div class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></h3><p>Contagem na tabela contra contagem na consulta para provar linha multiplicada. Script que pode rodar várias vezes para alinhar o ambiente de teste. Massa de teste criada por SQL quando a tela não permite.</p></div>
+      <div class="trow"><h3>Git · Azure DevOps<small>Consolidado</small><div class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></h3><p>Uma branch por demanda, comparação sempre contra a versão principal atualizada, leitura de pull request para saber o que testar e o que pode quebrar.</p></div>
+      <div class="trow"><h3>XML e normas fiscais<small>Operacional forte</small><div class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></h3><p>Comparo XML aceito com XML recusado e valido o gerado contra o schema oficial e as regras do manual antes de transmitir. Regra fiscal só entra no veredito com documento e página.</p></div>
+      <div class="trow"><h3>APIs e JSON<small>Consolidado na leitura</small><div class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></h3><p>Leio request e response para entender o comportamento, monto a chamada com cURL e confiro o que a API faz com cada campo.</p></div>
+      <div class="trow"><h3>JavaScript · Node.js<small>Construindo o Rotina</small><div class="lvl"><i class="f"></i><i class="f"></i><i></i><i></i></div></h3><p>Front-end em JavaScript puro, servidor Node, banco PostgreSQL com segurança por linha e testes automáticos. Construído com apoio de IA: eu decido a regra, reviso e testo.</p></div>
+      <div class="trow"><h3>Leitura de C# e Angular<small>Em par com IA</small><div class="lvl"><i class="f"></i><i class="f"></i><i></i><i></i></div></h3><p>Sigo o caminho da tela até a consulta no banco. A IA ajuda na leitura; a decisão do que é relevante, a checagem na tela e a correção quando ela erra são minhas.</p></div>
+      <div class="trow"><h3>IA como método de trabalho<small>Consolidado</small><div class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div></h3><p>Rotinas próprias e reutilizáveis para pré-análise, teste com evidência, documento com verificação automática, validação de XML e regressivo por módulo. Cada correção que eu repito vira regra escrita.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<section class="section" id="penso">
+  <div class="wrap">
+    <div class="head r">
+      <p class="eyebrow">Como eu penso</p>
+      <h2>Princípios de trabalho, cada um com a <em>frase</em> em que nasceu.</h2>
+      <p class="lead">São as minhas palavras, ditas no dia a dia, com a pontuação arrumada.</p>
+    </div>
+    <div class="think r">
+      <div class="tk"><h3>Não aceito o sintoma como diagnóstico.</h3><blockquote>Preciso de um comando ou uma explicação que contextualize o motivo de estar duplicando o cadastro.</blockquote></div>
+      <div class="tk"><h3>Antes de apontar, abro o cadastro.</h3><blockquote>Antes de apontar como erro, precisa ver se é falta de preenchimento.</blockquote></div>
+      <div class="tk"><h3>O escopo do teste é o que mudou.</h3><blockquote>Se já existia e funcionava em produção, e o código atual não toca nele, não tem por que colocar ressalva.</blockquote></div>
+      <div class="tk"><h3>A norma vale mais que a minha intuição.</h3><blockquote>Mesmo que não faça sentido, o sistema precisa seguir o padrão nacional.</blockquote></div>
+      <div class="tk"><h3>Exijo a fonte.</h3><blockquote>Com base em qual parte das notas técnicas você viu isso? Eu preciso de provas, não palavras ao vento.</blockquote></div>
+      <div class="tk"><h3>Penso com a cabeça de quem usa.</h3><blockquote>Por ser o último passo, o botão deveria estar próximo do salvar. Mentalidade de cliente.</blockquote></div>
+      <div class="tk"><h3>Confiabilidade antes de automação.</h3><blockquote>Antes de automatizar qualquer coisa, a operação manual precisa estar consistente.</blockquote></div>
+      <div class="tk"><h3>O foco nunca é alterar o que já funciona.</h3><blockquote>Não vamos deixar nada obrigatório. Precisamos primeiro criar e depois melhorar.</blockquote></div>
+      <div class="tk"><h3>Toda correção repetida vira regra.</h3><blockquote>Guarde isso. Se for mais útil, crie uma rotina para isso, ela será usada sempre.</blockquote></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<section class="section" id="evolucao">
+  <div class="wrap">
+    <div class="head r">
+      <p class="eyebrow">Evolução</p>
+      <h2>De atender o chamado a sistematizar o próprio método.</h2>
+    </div>
+    <div class="arc r">
+      <div><b>Fase 1</b><strong>Suporte</strong><span>A operação do sistema pela voz do cliente: telas, rejeições e dúvidas que se repetem.</span></div>
+      <div><b>Fase 2</b><strong>Validar a entrega</strong><span>Ler a mudança, medir impacto, separar ambiente de código.</span></div>
+      <div><b>Fase 3</b><strong>Explicar a causa</strong><span>Banco, consulta, norma e API: dizer o que está errado e onde, com prova.</span></div>
+      <div><b>Fase 4</b><strong>Analisar e construir</strong><span>Escrever a regra, especificar, estimar e transformar o método em ferramenta.</span></div>
+    </div>
+    <div class="learning r">
+      <div><b>Aprendendo agora</b><h3>Escrever código</h3><p>Trilha própria de SQL e C#, e JavaScript na prática com o Rotina.</p></div>
+      <div><b>Aprendendo agora</b><h3>Angular e .NET</h3><p>Da leitura em par com IA para a escrita sem apoio.</p></div>
+      <div><b>Próximo passo</b><h3>Automação de testes</h3><p>Hoje o teste de tela é manual com roteiro; o processo em volta dele já é automatizado.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="contato">
+  <div class="wrap">
+    <p class="eyebrow r">Contato</p>
+    <h2 class="r">Um analista que chega ao <em>banco</em> antes de aceitar o sintoma, e à <em>norma</em> antes de escrever a regra.</h2>
+    <p class="lead r">Se o seu time precisa de alguém que traduza o pedido do cliente em regra, meça o impacto antes da entrega e prove o resultado, vamos conversar.</p>
+    <div class="links r">
+      <a class="btn main" href="https://www.linkedin.com/in/derick-ivandel-scherer-2046042a6/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="mailto:derickscherer.dev@gmail.com">derickscherer.dev@gmail.com</a>
+      <a class="btn" href="https://github.com/derickivandel5-jpg" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><p>Exemplos descritos sem dados de clientes, colegas ou empresas. As telas do Rotina usam dados fictícios.</p></div></footer>
+
+</div>
+
+<script>
+// Céu de estrelas leve ao fundo (para quando o leitor pede menos movimento).
+(() => {
+  const c = document.getElementById('stars'), g = c.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, stars = [];
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight; c.width = w * d; c.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+    stars = Array.from({length: Math.round(w * h / 9000)}, () => ({x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.1 + .2, p: Math.random() * 6.28}));
+  };
+  const draw = t => {
+    g.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      g.globalAlpha = .25 + .45 * (calm ? .5 : (Math.sin(t / 1400 + s.p) + 1) / 2);
+      g.fillStyle = '#DCE6FF'; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.28); g.fill();
+    }
+    if (!calm) requestAnimationFrame(draw);
+  };
+  addEventListener('resize', size); size(); requestAnimationFrame(draw);
+})();
+// Os blocos aparecem ao entrar na tela.
+(() => {
+  const els = document.querySelectorAll('.r');
+  if (!('IntersectionObserver' in window)) return;
+  els.forEach(el => el.classList.add('pre'));
+  const io = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('pre'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
+  els.forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
