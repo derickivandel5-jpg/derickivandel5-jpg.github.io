@@ -101,7 +101,9 @@ a { color: var(--glow); }
 .feature p { margin-top: 14px; color: var(--tx-2); }
 .feature ul { margin: 18px 0 0; padding-left: 18px; color: var(--tx-2); font-size: 15px; }
 .feature li + li { margin-top: 6px; }
-.feature img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.feature img, .feature video { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; background: #000; }
+.feature figure { margin: 0; }
+.feature figcaption { margin-top: 10px; font-size: 13px; color: var(--tx-3); text-align: center; }
 .stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
 .stack span, .tags span { font-family: var(--f-mono); font-size: 11px; color: var(--tx-2); border: 1px solid var(--line); padding: 4px 9px; border-radius: 999px; }
 
@@ -234,21 +236,22 @@ footer { padding: 30px 0 50px; text-align: center; font-size: 13px; color: var(-
 
     <div class="group r">
       <p class="gt">Projeto pessoal</p>
-      <div class="feature">
+      <div class="feature" id="rotina">
         <div>
           <span class="eyebrow">Rotina · em desenvolvimento</span>
           <h3>Conferência financeira guiada para pequenas empresas</h3>
           <p>Compara o relatório do ERP com o extrato do banco, classifica as saídas por conta e centro de custo, faz rateio e fecha um DRE de caixa que bate com o extrato. Fiz do levantamento da regra à publicação.</p>
           <ul>
-            <li>Sugere o par só quando valor, data, conta e referência batem; a confirmação é sempre de uma pessoa.</li>
-            <li>Valores em centavos inteiros: nenhum arredondamento esconde diferença.</li>
-            <li>Login por convite, administração, área "Minha conta" e dados isolados por conta no banco.</li>
-            <li>86 testes automáticos, com um banco simulado para provar login, conflitos e exclusão de conta.</li>
+            <li>Aceita o relatório do ERP do jeito que ele sai: a pessoa liga as colunas uma vez e o sistema lembra.</li>
+            <li>Sugere o par só quando valor, data, conta e referência batem; os pares completos se confirmam em lote, sempre por uma pessoa.</li>
+            <li>Regras "a descrição contém…" sugerem a conta já na primeira vez; o painel compara mês a mês e prevê os próximos 30 dias.</li>
+            <li>Fechamento com pacote para o contador, reabertura com motivo e trilha de auditoria gravada pelo banco.</li>
+            <li>Um guia ao lado de cada tela; valores em centavos inteiros; 104 testes automáticos.</li>
           </ul>
           <div class="stack"><span>JavaScript</span><span>Node.js</span><span>Supabase · PostgreSQL</span><span>segurança por linha</span><span>Cloudflare Pages</span></div>
-          <div class="links"><a class="btn main" href="https://rotina-86b.pages.dev" target="_blank" rel="noopener">Ver o vídeo de apresentação</a></div>
+          <div class="links"><a class="btn main" href="https://rotina-86b.pages.dev" target="_blank" rel="noopener">Abrir o Rotina</a></div>
         </div>
-        <img src="rotina-rateio.jpg" alt="Tela do Rotina: rateio de uma conta de energia entre duas áreas" loading="lazy">
+        <figure><video controls playsinline preload="none" poster="rotina-apresentacao.jpg" aria-label="Vídeo de apresentação do Rotina"><source src="rotina-apresentacao.mp4" type="video/mp4">Seu navegador não mostra vídeos.</video><figcaption>Apresentação em 1min43, gravada da tela real com dados de exemplo.</figcaption></figure>
       </div>
     </div>
 
